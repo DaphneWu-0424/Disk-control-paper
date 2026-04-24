@@ -3,3 +3,8 @@ main.fls
 main.log
 main.pdf
 main.aux
+main.out
+main.toc
+main.blg
+main.synctex.gz
+main.xdv
