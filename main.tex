@@ -403,6 +403,63 @@ b_1=\frac{1020\left(20000+5000K_aK_1\right)-5000K_a}{1020}>0
 \subsection{单位阶跃扰动响应对比}
 对扰动输入$N(s)=1/s$进行仿真可见，加入速度反馈后，扰动引起的峰值偏差减小，且衰减速度更快。与基线方案相比，复合反馈结构在抗扰性能上具有更稳定的恢复过程，能够更好满足磁盘读写系统对定位误差的约束要求。
 
+\subsection{参数扫描与敏感性分析}
+为进一步说明参数对系统动态特性的影响，本文进行参数扫描与对比分析。扫描范围取
+\begin{equation}
+K_a\in\{60,80,100,120\},\quad K_1\in\{0,0.02,0.05,0.08\}
+\end{equation}
+并统计RiseTime、SettlingTime、Overshoot和Ess四项指标。
+
+固定单一参数时的输入响应对比如图\ref{固定参数下的输入响应对比图}所示。可见：固定$K_1$时，增大$K_a$可提高快速性但在低阻尼条件下可能放大超调；固定$K_a$时，适当增大$K_1$可降低超调并提升平稳性，但上升时间会有所增加。
+\begin{figure}[htbp!]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{固定K1=0.05时不同Ka的输入响应.png}
+        \caption{固定$K_1=0.05$时不同$K_a$输入响应}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{固定Ka=100时不同K1的输入响应.png}
+        \caption{固定$K_a=100$时不同$K_1$输入响应}
+    \end{subfigure}
+    \caption{固定参数下的输入响应对比图}
+    \label{固定参数下的输入响应对比图}
+\end{figure}
+
+参数扫描程序输出对应结果整理为表\ref{参数扫描结果三线表}。
+
+
+\begin{table}[htbp!]
+    \centering
+    \caption{参数扫描结果三线表}
+    \scriptsize
+    \begin{tabular}{cccccc}
+        \toprule
+        $K_a$ & $K_1$ & RiseTime/s & SettlingTime/s & Overshoot/\% & Ess \\
+        \midrule
+        60  & 0    & 0.10293 & 0.34034 & 11.393 & $3.3307\times10^{-15}$ \\
+        60  & 0.02 & 0.13058 & 0.33440 & 3.0240 & $4.4409\times10^{-16}$ \\
+        60  & 0.05 & 0.19506 & 0.34129 & 0      & $1.1102\times10^{-15}$ \\
+        60  & 0.08 & 0.27144 & 0.49446 & 0      & $8.8818\times10^{-16}$ \\
+        80  & 0    & 0.08106 & 0.40908 & 17.092 & $2.7756\times10^{-15}$ \\
+        80  & 0.02 & 0.10485 & 0.29943 & 4.8945 & $1.1102\times10^{-16}$ \\
+        80  & 0.05 & 0.16621 & 0.28977 & 0      & $2.2204\times10^{-15}$ \\
+        80  & 0.08 & 0.24253 & 0.44215 & 0      & $1.7764\times10^{-15}$ \\
+        100 & 0    & 0.06820 & 0.37571 & 21.82  & $2.4425\times10^{-15}$ \\
+        100 & 0.02 & 0.08986 & 0.26854 & 6.1970 & $2.2204\times10^{-16}$ \\
+        100 & 0.05 & 0.14997 & 0.26245 & 0      & $1.9984\times10^{-15}$ \\
+        100 & 0.08 & 0.22619 & 0.41261 & 0      & $0$ \\
+        120 & 0    & 0.05964 & 0.34445 & 25.779 & $1.1102\times10^{-15}$ \\
+        120 & 0.02 & 0.07992 & 0.24469 & 7.0706 & $1.1102\times10^{-15}$ \\
+        120 & 0.05 & 0.13979 & 0.24632 & 0      & $1.1102\times10^{-15}$ \\
+        120 & 0.08 & 0.21585 & 0.39382 & 0      & $1.1102\times10^{-15}$ \\
+        \bottomrule
+    \end{tabular}
+    \label{参数扫描结果三线表}
+\end{table}
+
 \subsection{结果汇总}
 为便于汇总对比，本文将关键结论整理如表\ref{结果汇总表}。
 \begin{table}[htbp!]
@@ -432,5 +489,50 @@ b_1=\frac{1020\left(20000+5000K_aK_1\right)-5000K_a}{1020}>0
     \item 在相同对象参数下，速度反馈方案对扰动的峰值抑制和收敛过程均优于基线方案，更符合磁头定位系统的综合性能需求。
 \end{enumerate}
 因此，基于速度反馈的复合反馈结构可以作为本专题的有效控制方案，并可作为后续参数优化与鲁棒性研究的基础。
+
+\clearpage
+\appendix
+\section{附录：代码与功能说明}
+本附录给出`code`目录中的全部程序，并对每个文件的作用进行简要说明，便于复现实验流程与结果。
+
+\subsection{\texttt{README.txt}}
+作用：项目总体说明文档，介绍模型构成、文件用途、建议运行顺序、主要结论与前端展示逻辑。
+\lstinputlisting[language={},caption={README.txt}]{code/README.txt}
+
+\subsection{\texttt{automatic\_control\_onlyposition.m}}
+作用：例3-19（仅位置反馈）主程序，用于生成基线系统的单位阶跃输入响应、扰动响应与性能指标。
+\lstinputlisting[language=Matlab,caption={automatic\_control\_onlyposition.m}]{code/automatic_control_onlyposition.m}
+
+\subsection{\texttt{automatic\_control.m}}
+作用：例3-20（位置+速度反馈）主程序，用于复现教材参数下的输入响应、扰动响应及性能指标。
+\lstinputlisting[language=Matlab,caption={automatic\_control.m}]{code/automatic_control.m}
+
+\subsection{\texttt{automatic\_scan.m}}
+作用：参数扫描程序，对不同$K_a$与$K_1$组合批量计算RiseTime、SettlingTime、Overshoot与Ess，并输出扫描表。
+\lstinputlisting[language=Matlab,caption={automatic\_scan.m}]{code/automatic_scan.m}
+
+\subsection{\texttt{automatic\_compare\_Ka.m}}
+作用：固定$K_1$比较不同$K_a$下的输入响应曲线，用于分析放大器增益对快速性与振荡趋势的影响。
+\lstinputlisting[language=Matlab,caption={automatic\_compare\_Ka.m}]{code/automatic_compare_Ka.m}
+
+\subsection{\texttt{automatic\_compare\_K1.m}}
+作用：固定$K_a$比较不同$K_1$下的输入响应曲线，用于分析速度反馈系数对阻尼和超调的影响。
+\lstinputlisting[language=Matlab,caption={automatic\_compare\_K1.m}]{code/automatic_compare_K1.m}
+
+\subsection{\texttt{automatic\_3\_19VS3\_20.m}}
+作用：对比例3-19与例3-20在同一参数条件下的单位阶跃输入响应和性能指标差异。
+\lstinputlisting[language=Matlab,caption={automatic\_3\_19VS3\_20.m}]{code/automatic_3_19VS3_20.m}
+
+\subsection{\texttt{automatic\_3\_19VS3\_20\_input.m}}
+作用：面向输入响应场景，对3-19与3-20系统进行更细化的动态过程对比。
+\lstinputlisting[language=Matlab,caption={automatic\_3\_19VS3\_20\_input.m}]{code/automatic_3_19VS3_20_input.m}
+
+\subsection{\texttt{automatic\_3\_19VS3\_20\_raodong.m}}
+作用：面向扰动输入场景，对3-19与3-20系统的抗扰性能进行对比分析。
+\lstinputlisting[language=Matlab,caption={automatic\_3\_19VS3\_20\_raodong.m}]{code/automatic_3_19VS3_20_raodong.m}
+
+\subsection{\texttt{automatic\_control\_improve.m}}
+作用：交互式调参程序，可实时调节$K_a$与$K_1$并观察响应曲线和性能指标变化。
+\lstinputlisting[language=Matlab,caption={automatic\_control\_improve.m}]{code/automatic_control_improve.m}
 
 \end{document}
