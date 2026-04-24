@@ -1,0 +1,225 @@
+\documentclass[a4paper]{article}
+\usepackage{wallpaper}
+\usepackage[UTF8]{ctex}
+\usepackage{booktabs} % 美化表格线
+% \usepackage{multirow} % 多行/列布局
+\usepackage{xcolor}   % 颜色控制（可选，用于调整样式）
+\usepackage{graphicx} % 插入图标（如需加号图标）
+\usepackage[framemethod=TikZ]{mdframed}
+\usepackage{url}   % 网页链接
+\usepackage{subcaption} % 子标题
+\usepackage{fontspec}
+\usepackage{geometry}
+\usepackage{ulem}
+\usepackage{setspace}
+\usepackage{siunitx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{listings}
+\usepackage{tabularx} 
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{longtable}
+\usepackage{makecell}      % 便于单元格内换行（可选）
+\usepackage{bm}
+\usepackage{siunitx}
+\graphicspath{{figures/}}
+\usepackage{amsmath}
+\geometry{a4paper,left=25mm,right=25mm,top=25mm,bottom=25mm}
+
+\lstset{
+    language=C,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!40!black},
+    stringstyle=\color{orange},
+    frame=single,
+    tabsize=4,
+    showstringspaces=false,
+    breaklines=true
+}
+
+\title{高级程序设计实验报告}
+
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{0.1cm} % 顶部留白
+
+\includegraphics[width=0.9\textwidth]{figures/校徽logo.png} 
+\vspace{1cm}
+
+{\fontsize{40pt}{48pt}\selectfont\bfseries 专题讨论报告\par}
+\vspace{1.5cm} % 标题和表格之间的间距
+
+{
+\LARGE
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{10pt}  % 适当减小列间距
+\noindent
+\begin{tabularx}{\textwidth}{|>{\bfseries}c|>{\centering\arraybackslash}X|}  % X 列自动填充剩余宽度并换行
+\hline
+课程名称 & 自动控制原理A \\
+\hline
+专题题目 & 具有位置反馈的磁盘驱动读取系统 \par 时域性能综合分析 \\ % \par 在 X 列中有效
+\hline
+学生姓名 & 
+    \makecell[c]{吴玥莹（报告撰写与交互式前端制作）\\林雨萱（仿真建模分析）\\陈恒宇（文献调研）\\ 李哲伦（PPT制作与答辩）} \\ 
+    % 或直接用 \\ 换行（需保证在 X 列内）
+    % 也可写成：张三（报告撰写）\\ 李四（交互式前端）\\ 王五（仿真分析）
+\hline
+指导教师 & 彭涛 \\
+\hline
+学院 & 自动化学院 \\
+\hline
+专业班级 & 自动化T2401 \\
+\hline
+\end{tabularx}
+}
+
+\vspace*{\fill}  % 自动填充剩余空间
+\begin{minipage}{\textwidth}
+\centering
+\huge
+自动化学院\\[0.3cm]  % 单独设置行距
+\fontsize{22pt}{26pt}\selectfont  % 单独设置日期字号
+2026年4月
+\end{minipage}
+\vspace{0.1cm}  % 底部留白
+\end{titlepage}
+
+
+\begin{abstract}
+    
+\end{abstract}
+\clearpage
+\tableofcontents
+\thispagestyle{empty} % 目录页无页码
+\clearpage
+\pagenumbering{arabic} % 从本页开始编页码
+\setcounter{page}{1}   % 重置页码为1
+
+\newpage
+
+\section{磁盘驱动读取系统理论和方法概述}
+
+
+磁盘驱动读取系统控制本质上属于高精度位置伺服控制问题，其核心任务通常包括寻道、调定和循迹跟踪。相关研究长期围绕以下几个目标展开：一是提高磁头快速到达目标位置的能力，二是减小超调和振荡，三是抑制重复扰动与随机扰动带来的位置误差，四是在复杂对象和参数不确定性条件下保证系统稳定性与鲁棒性。围绕这些问题，国内外文献大体形成了以下几条技术路线。
+
+\begin{enumerate}
+    \item 经典闭环控制路线\par
+
+    最基础的一类方法是基于对象模型建立单闭环控制器，例如比例控制、PD/PID 控制、超前滞后校正以及基于根轨迹和频域指标的经典补偿设计。这类方法的特点是结构简单、参数物理意义明确、建模和整定门槛较低，因此长期以来都是磁盘伺服控制设计的基础方案之一。相关历史综述表明，HDD 控制的发展最初就是沿着经典反馈环结构不断演进的。  
+    这一类方法通常能够满足基本稳定性和一般性的跟踪要求，适合作为低阶模型下的起点方案。然而，其不足也较为明显：如果仅通过提高开环增益来缩短响应时间，往往会引入更大的超调和振荡，对外部扰动、模型失配以及高频共振模态的处理能力也较为有限。  
+    因此，经典单闭环控制更适合作为基线方案，而不是最终的高性能解决路线。
+
+    \item 位置—速度复合反馈路线
+
+    在经典位置闭环基础上引入速度反馈，是磁盘驱动读取系统控制中一条非常典型的改进思路。这类方法通过附加速度反馈支路，为系统提供额外阻尼，从而减小超调、抑制振荡并改善动态品质。其核心思想并不是改变系统的基本控制目标，而是在不显著增加控制器复杂度的前提下，对系统的过渡过程进行补偿和优化。  
+    在 HDD 相关研究中，速度反馈不仅出现在一般位置伺服结构中，在双级执行器系统以及微致动器共振抑制中也有明确应用。例如，有研究针对双级 HDD 中 PZT 微致动器的共振问题设计了速度反馈控制器，并通过仿真与实验验证其能够有效抑制共振模态。  
+    这一路线的优点在于结构清晰、物理解释直观、实现复杂度适中，非常适合课程项目和工程初步设计。其局限在于，它本质上仍属于经典补偿范畴，面对强扰动、强非线性以及较大参数不确定性时，性能提升空间有限。  
+    对于本文课题而言，位置—速度复合反馈正是最直接相关、也是最适合展开分析的主技术路线。
+
+    \item 扰动观测器与抗扰控制路线
+
+    由于磁盘驱动读取系统对扰动极为敏感，扰动抑制一直是 HDD 控制研究中的关键问题。相关文献通常将扰动分为Repeatable Runout 和Non-repeatable Runout两类：前者主要是与转速相关的重复性扰动，后者则更接近随机扰动。在 track-following 模式下，控制器的重要目标之一就是尽量减小这两类扰动带来的位置误差。  
+    基于这一背景，发展出了一条重要技术路线，即通过扰动观测器（DOB）或其他抗扰控制结构显式估计并补偿外部扰动。与速度反馈通过增加阻尼间接改善性能不同，DOB 类方法更直接地针对扰动本身进行补偿，因此在抗扰性能方面通常更强。近年来，相关研究还进一步发展出数据驱动的 DOB 灵敏度整形方法，以减轻传统 DOB 对 Q-filter 设计的依赖，并在低频扰动抑制与高频鲁棒性之间进行更合理的折中。  
+    这类方法的优势是工程意义明确、抗扰效果突出，与 HDD 实际误差来源高度契合；其不足在于实现复杂度更高，对模型逆、滤波器设计以及噪声处理较为敏感。  
+    从本文课题角度看，扰动观测器与抗扰控制方法适合作为重要对照路线，用于突出速度反馈方案“低复杂度改善动态品质”的特点。
+
+    \item 鲁棒控制与最优控制路线
+
+    随着磁盘存储密度不断提高，伺服系统对模型不确定性、采样时延和高频柔性模态的敏感性越来越强，单纯依赖低阶传递函数的经典控制设计逐渐难以满足要求。在此背景下，H∞ 控制、μ 综合、loop-shaping、LQG/LQR 等鲁棒与最优控制方法逐渐成为 HDD 高性能伺服设计中的重要方向。  
+    这类方法的共同特点在于：通过频域整形、状态反馈或优化指标设计，将响应速度、控制能量、噪声影响、模型不确定性和鲁棒稳定性纳入统一框架中进行权衡。已有研究表明，针对带时延 HDD 模型进行 H∞ 无限维 loop-shaping 设计，可以在 tracking capability 和 transient response 等指标上获得优于部分传统鲁棒设计的结果。  
+    这一路线的优势是理论框架完整，能够系统处理模型误差、时延和复杂共振问题，更接近高端工程控制设计；其不足是设计复杂度较高，对建模精度和控制理论背景要求较强。  
+    因此，鲁棒控制和最优控制更适合作为本文的进阶或扩展路线，用于说明行业中更高性能控制方案的研究方向，而不适合作为课程项目的首选主实现。
+
+    \item 迭代学习、重复控制与前馈补偿路线
+
+    由于 HDD 运行过程中存在大量周期性和重复性误差，例如与旋转同步的误差和重复运行任务中的系统性偏差，因此另一类重要研究方向是迭代学习控制（ILC）、重复控制（RC）以及前馈补偿方法。这类方法的核心思想是：利用任务或扰动的可重复性，在多次运行中逐步学习误差规律，并通过学习项或前馈项对误差进行提前补偿。  
+    已有研究在 HDD 伺服中提出了多种 ILC 结构，包括 previous-cycle learning、current-cycle learning 及其组合形式。其中，组合型 ILC 既利用当前周期结构保证时间域稳定，又利用前一周期学习项保证迭代收敛。类似方法在 self-servo writing 等磁道写入任务中也有重要应用。  
+    这一技术路线的优势在于对重复误差和周期扰动具有很强的抑制能力；但其局限也十分明确，即通常依赖可重复工况，对非重复随机扰动的适应性有限，因此更适合作为特定模式下的增强手段，而不是通用位置闭环的唯一方案。
+
+    \item 智能控制、自适应控制与数据驱动路线
+
+    除上述传统路线外，磁盘驱动读取系统控制中还出现了模糊控制、自整定模糊 PID、参考模型自适应控制（MRAC）以及数据驱动控制等方法。这些方法主要面向参数变化、对象非线性、模型不精确或人工调参困难等问题。  
+    例如，较早的 HDD 模糊寻道控制研究就试图利用模糊规则改善快速定位性能，而后续的自整定模糊 PID 方法则进一步比较了传统 PID、模糊 PD 和自整定模糊 PID 在 track seeking 中的性能差异。另有研究将参考模型自适应控制叠加在内环 PID 上，以在参数变化条件下维持磁头快速而准确的定位。  
+    近年来，随着实验数据获取能力提升，数据驱动控制逐渐成为新的方向。一些研究不再强依赖高精度解析模型，而是利用实测频响或工厂测试数据进行控制器调参与鲁棒性分析，从而减轻模型失配问题。  
+    这类方法的优点在于灵活性较高、对不确定对象适应性较强，并更贴近复杂工程环境；其不足则体现在理论解释性、调参难度和实验数据依赖方面。对于课程项目而言，这些方法更适合作为补充性 related works 或未来扩展方向，而不作为本文的核心实现路线。
+\end{enumerate}
+
+总体来看，磁盘驱动读取系统控制的相关研究已经形成了从经典闭环控制到复合反馈控制、从抗扰补偿到鲁棒最优设计、再到学习型和数据驱动方法的多层次技术谱系。  
+其中，经典单闭环增益调节方法可作为基础控制方案，但难以同时兼顾快速性与平稳性；扰动观测器、鲁棒控制、迭代学习和数据驱动方法虽然性能更强，但设计与实现复杂度也更高。相比之下，位置—速度复合反馈是一种低复杂度、强可解释性的中间路线，能够在不显著增加控制器复杂度的前提下有效改善阻尼、减小超调，并在快速性、稳定性和抗扰性能之间取得较合理的折中。因此，本文选择将其作为主要研究方案，并在课程给定模型基础上展开建模、仿真与性能分析。
+
+\section{任务描述}
+磁盘驱动器必须保证磁头的精确位置，并减小参数变化和外部振动对磁头定位造成的影响。
+作用于磁盘驱动器的扰动包括物理震动，磁盘转轴轴承的磨损和摆动，以及元器件老化引起的参数变化等。
+\begin{figure}[ht!]
+    \includegraphics[width=0.9\textwidth]{figures/工作示意图.png}
+    \caption{磁盘读取系统工作示意图}
+    \label{工作示意图}
+\end{figure}
+
+\begin{figure}[ht!]
+    \includegraphics[width=0.9\textwidth]{figures/系统框图.png}
+    \caption{系统框图}
+    \label{系统框图}
+\end{figure}
+
+本次系统设计任务的性能指标要求如表\ref{指标要求}：
+\begin{table}[ht!]
+    \centering
+  \caption{系统性能指标要求}
+  \begin{tabular}{cc}          % 左对齐，两列居中
+    \toprule                     % 顶部粗线
+    \textbf{性能指标} & \textbf{要求值}  \\
+    \midrule                     % 中间细线（表头与数据分隔）
+    超调量$\sigma \%$        & $\leq 5 \% $           \\
+    调节时间                  & $\leq 250 ms$           \\
+    单位最大扰动响应          & $\leq 5 \times 10^{-3}  $ \\
+    \bottomrule                  % 底部粗线
+  \end{tabular}
+  \label{指标要求}
+\end{table}
+
+磁盘驱动读取控制系统的典型输入参数如表\ref{典型参数}所示:
+\begin{table}[htbp!]
+    \centering
+  \caption{系统典型参数}
+  \begin{tabular}{lcc}          % 左对齐，两列居中
+    \toprule                     % 顶部粗线
+    \textbf{参数} & \textbf{符号} & \textbf{取值} \\
+    \midrule                     % 中间细线（表头与数据分隔）
+    载荷转动惯量        & $J $     &   \qty{1}{N.ms^2.rad^{-1}}   \\
+    摩擦系数            & $f$      &   \qty{20}{N.ms.rad^{-1}}    \\
+    放大器增益          & $K_{\alpha}$ &  $10 \sim 1000$\\
+    电枢电阻            & $R$      &   $1 \Omega$ \\
+    电机传感系数         & $K_m$    &  \qty{5}{N.m.A^{-1}} \\
+    电枢电感            & $L$       &  \qty{1}{mH} \\
+    \bottomrule                  % 底部粗线
+  \end{tabular}
+  \label{典型参数}
+\end{table}\par
+\newpage
+代入上述参数后系统框图如图\ref{代入参数后的系统框图}：
+\begin{figure}[ht!]
+    \includegraphics[width=0.9\textwidth]{figures/代入参数后的系统框图.png}
+    \caption{代入参数后的系统框图}
+    \label{代入参数后的系统框图}
+\end{figure}
+
+\newpage
+\section{控制系统设计方案与理论分析}
+\subsection{控制系统结构设计}
+\subsubsection{系统参数初步分析过程}
+由图\ref{代入参数后的系统框图}可得，系统开环传递函数为：
+
+\begin{equation}
+G(s)= K_aG_1(s)G_2(s) = \frac{5000 K_a}{s(s+20)(s+1000)}
+\end{equation}
+
+ \end{document}
