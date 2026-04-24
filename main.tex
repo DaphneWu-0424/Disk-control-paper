@@ -328,6 +328,37 @@ R(s)=0,\ N(s)=\frac{1}{s}
 s^3+1020s^2+\left(20000+5000K_aK_1\right)s+5000K_a=0
 \end{equation}
 可以看到，速度反馈项通过改变一次项系数提高系统阻尼，是抑制超调和振荡的主要来源。
+具体对比如下：
+\begin{figure}[htbp!]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{3-19和3-20的阶跃输入响应曲线对比.png}
+        \caption{阶跃输入响应曲线对比}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{3-19和3-20的扰动输入响应曲线对比.png}
+        \caption{阶跃扰动响应曲线对比}
+    \end{subfigure}
+    \caption{例3-19与例3-20响应曲线对比}
+    \label{3-19与3-20响应曲线对比}
+\end{figure}
+
+\begin{table}[htbp!]
+    \centering
+    \caption{例3-19与例3-20性能指标对比}
+    \begin{tabular}{lcccc}
+        \toprule
+        对比方案 & RiseTime/s & SettlingTime/s & Overshoot/\% & Ess \\
+        \midrule
+        OnlyPositionFeedback\_319 & 0.068198 & 0.37571 & 21.82 & $2.4425\times10^{-15}$ \\
+        PositionVelocityFeedback\_320 & 0.14997 & 0.26245 & 0 & $1.9984\times10^{-15}$ \\
+        \bottomrule
+    \end{tabular}
+    \label{3-19与3-20性能指标对比}
+\end{table}
 
 \subsection{稳定性分析与参数可行域}
 \subsubsection{基线系统稳定性}
