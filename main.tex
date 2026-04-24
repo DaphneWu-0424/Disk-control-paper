@@ -228,10 +228,48 @@ G_1(s)&=\frac{5000}{s+1000},\\
 G_2(s)&=\frac{1}{s(s+20)},\\
 G(s)&=K_aG_1(s)G_2(s)=\frac{5000K_a}{s(s+20)(s+1000)}
 \end{align}
-对应闭环传递函数为
+
+在显式分析输入与扰动对输出的作用时，可将无速度反馈系统写成双输入形式。定义
 \begin{equation}
-\Phi_0(s)=\frac{G(s)}{1+G(s)}=\frac{C(s)}{R(s)}=\frac{5000K_a}{s(s+20)(s+1000)+5000K_a}
+D_0(s)=1+K_aG_1(s)G_2(s)
 \end{equation}
+则阶跃输入和扰动输入两类典型工况下各自的闭环传函分别为$ \Phi_{0_1}(s) $和$ \Phi_{0_2}(s) $：
+\begin{equation}
+    \Phi_{0_1}(s)=\left.\frac{C(s)}{R(s)}\right|_{N(s)=0}
+\!=\frac{K_aG_1(s)G_2(s)}{D_0(s)}
+\!=\frac{5000K_a}{s(s+20)(s+1000)+5000K_a}
+\end{equation}
+\begin{equation}
+    \Phi_{0_2}(s)=\left.\frac{C(s)}{N(s)}\right|_{R(s)=0}
+\!=-\frac{G_2(s)}{D_0(s)}
+\!=-\frac{s+1000}{s(s+20)(s+1000)+5000K_a}
+\end{equation}
+当单位阶跃输入作用于参考端与扰动端时，分别取
+\begin{equation}
+R(s)=\frac{1}{s},\ N(s)=0
+\quad\text{和}\quad
+R(s)=0,\ N(s)=\frac{1}{s}
+\end{equation}
+据此即可得到单位阶跃跟踪响应与单位阶跃扰动响应。
+
+取$K_a=100$代入，教材例3-19的仿真结果图如图\ref{例3-19阶跃响应对比图}所示。
+\begin{figure}[htbp!]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{3-19单位阶跃输入响应.png}
+        \caption{单位阶跃输入响应}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{3-19单位阶跃扰动响应.png}
+        \caption{单位阶跃扰动响应}
+    \end{subfigure}
+    \caption{例3-19阶跃响应对比图}
+    \label{例3-19阶跃响应对比图}
+\end{figure}
+
 闭环特征方程可写为
 \begin{equation}
 s^3+1020s^2+20000s+5000K_a=0
