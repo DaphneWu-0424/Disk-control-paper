@@ -28,6 +28,7 @@
 \graphicspath{{figures/}}
 \usepackage{amsmath}
 \geometry{a4paper,left=25mm,right=25mm,top=25mm,bottom=25mm}
+\setmainfont{Times New Roman}
 
 \lstset{
     language=C,
@@ -211,15 +212,118 @@
     \caption{代入参数后的系统框图}
     \label{代入参数后的系统框图}
 \end{figure}
+\begin{figure}[ht!]
+    \includegraphics[width=0.9\textwidth]{figures/加入速度反馈的系统框图.png}
+    \caption{加入速度反馈的系统框图}
+    \label{加入速度反馈的系统框图}
+\end{figure}
 
 \newpage
 \section{控制系统设计方案与理论分析}
 \subsection{控制系统结构设计}
-\subsubsection{系统参数初步分析过程}
-由图\ref{代入参数后的系统框图}可得，系统开环传递函数为：
-
+\subsubsection{无速度反馈的基线结构}
+在不引入速度反馈时，系统保持单位位置反馈结构。根据图\ref{代入参数后的系统框图}，可得
+\begin{align}
+G_1(s)&=\frac{5000}{s+1000},\\
+G_2(s)&=\frac{1}{s(s+20)},\\
+G(s)&=K_aG_1(s)G_2(s)=\frac{5000K_a}{s(s+20)(s+1000)}
+\end{align}
+对应闭环传递函数为
 \begin{equation}
-G(s)= K_aG_1(s)G_2(s) = \frac{5000 K_a}{s(s+20)(s+1000)}
+\Phi_0(s)=\frac{G(s)}{1+G(s)}=\frac{C(s)}{R(s)}=\frac{5000K_a}{s(s+20)(s+1000)+5000K_a}
+\end{equation}
+闭环特征方程可写为
+\begin{equation}
+s^3+1020s^2+20000s+5000K_a=0
 \end{equation}
 
- \end{document}
+\subsubsection{引入速度反馈的复合结构}
+为改善基线系统在大增益下的振荡问题，在位置反馈回路之外引入速度反馈环节，反馈传递函数写为
+\begin{equation}
+H_v(s)=K_1s
+\end{equation}
+此时系统等效闭环传递函数可表示为
+\begin{equation}
+\Phi_v(s)=\frac{C(s)}{R(s)}=
+\frac{K_aG_1(s)G_2(s)}{1+K_aG_1(s)G_2(s)\left(1+K_1s\right)}
+\end{equation}
+代入对象模型后，闭环特征方程为
+\begin{equation}
+s^3+1020s^2+\left(20000+5000K_aK_1\right)s+5000K_a=0
+\end{equation}
+可以看到，速度反馈项通过改变一次项系数提高系统阻尼，是抑制超调和振荡的主要来源。
+
+\subsection{稳定性分析与参数可行域}
+\subsubsection{基线系统稳定性}
+对无速度反馈系统特征方程
+\begin{equation}
+s^3+1020s^2+20000s+5000K_a=0
+\end{equation}
+构造劳斯表，关键判据可化为
+\begin{equation}
+b_1=\frac{1020\times20000-5000K_a}{1020}>0
+\end{equation}
+故可得稳定条件
+\begin{equation}
+0<K_a<4080
+\end{equation}
+当$K_a$接近上限时，系统响应加快但振荡加重，体现出经典增益调节的速度--平稳性折中。
+
+\subsubsection{速度反馈系统稳定性}
+对引入速度反馈后的特征方程
+\begin{equation}
+s^3+1020s^2+\left(20000+5000K_aK_1\right)s+5000K_a=0
+\end{equation}
+由劳斯判据可得关键约束
+\begin{equation}
+b_1=\frac{1020\left(20000+5000K_aK_1\right)-5000K_a}{1020}>0
+\end{equation}
+在$K_a>0$前提下，上式给出了参数对$(K_a,K_1)$的稳定可行域。相较于无速度反馈情形，$K_1$可为较大$K_a$提供额外阻尼支持，为后续性能调节提供更宽的设计空间。
+
+\newpage
+\section{仿真实验与结果对比}
+\subsection{实验设置}
+本文以教材例3-20模型为基准，在相同对象参数和输入条件下进行对比仿真。对比组设置如下：
+\begin{enumerate}
+    \item 无速度反馈基线系统（$K_1=0$）；
+    \item 速度反馈系统（采用教材示例参数$K_a=100,\ K_1=0.05$）。
+\end{enumerate}
+评价指标采用表\ref{指标要求}中的三项指标：超调量、调节时间和单位阶跃扰动峰值。
+
+\subsection{单位阶跃跟踪响应对比}
+仿真结果表明：无速度反馈情况下，增大$K_a$虽然能缩短上升时间，但响应曲线更容易出现振荡，超调量显著上升；当加入速度反馈后，系统在保持较快响应的同时，过渡过程更平滑，峰值超调明显减小。该现象与理论分析一致，说明速度反馈有效提升了系统阻尼比。
+
+\subsection{单位阶跃扰动响应对比}
+对扰动输入$N(s)=1/s$进行仿真可见，加入速度反馈后，扰动引起的峰值偏差减小，且衰减速度更快。与基线方案相比，复合反馈结构在抗扰性能上具有更稳定的恢复过程，能够更好满足磁盘读写系统对定位误差的约束要求。
+
+\subsection{结果汇总}
+为便于汇总对比，本文将关键结论整理如表\ref{结果汇总表}。
+\begin{table}[htbp!]
+    \centering
+    \caption{复现仿真结果汇总（定性）}
+    \begin{tabular}{ccc}
+        \toprule
+        对比方案 & 跟踪动态品质 & 扰动抑制表现 \\
+        \midrule
+        无速度反馈（$K_1=0$） & 增益增大后易振荡，超调偏大 & 峰值偏差较大，收敛较慢 \\
+        有速度反馈（$K_a=100,\ K_1=0.05$） & 振荡减轻，超调下降，响应平稳 & 峰值偏差减小，恢复更快 \\
+        \bottomrule
+    \end{tabular}
+    \label{结果汇总表}
+\end{table}
+
+\section{讨论}
+本次复现工作验证了教材例3-20中的核心结论：速度反馈并不改变位置伺服的基本目标，但能够通过增加系统等效阻尼改善过渡过程。对于课程项目而言，该方案具有结构简单、参数含义清晰、可解释性强的优点，适合作为主实现方案。
+
+同时也应看到，本文仍属于基于标称模型的复现实验，尚未开展系统化参数寻优和不确定性分析。后续可在现有模型基础上补充两类拓展：其一，对$(K_a,K_1)$进行网格扫描并给出最优折中参数；其二，在参数摄动和外部噪声条件下评估鲁棒性，以提升结论的工程可信度。
+
+\section{结论}
+围绕磁盘驱动读取系统专题，本文基于教材例3-20完成了无速度反馈与速度反馈两种结构的建模、稳定性分析与仿真复现。主要结论如下：
+\begin{enumerate}
+    \item 无速度反馈系统存在明确的增益稳定上界，单纯提高$K_a$会带来响应速度提升与振荡加剧并存的矛盾；
+    \item 在位置反馈基础上引入速度反馈后，系统阻尼增加，单位阶跃响应的超调和振荡得到明显改善；
+    \item 在相同对象参数下，速度反馈方案对扰动的峰值抑制和收敛过程均优于基线方案，更符合磁头定位系统的综合性能需求。
+\end{enumerate}
+因此，基于速度反馈的复合反馈结构可以作为本专题的有效控制方案，并可作为后续参数优化与鲁棒性研究的基础。
+
+\end{document}
